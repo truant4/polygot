@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  /* Control-border contrast (WCAG 1.4.11, ≥ 3:1), theme-aware. */
+  --line: #8a8a8a; /* control border — 3.45:1 on white */
+}
+
+/* Focus ring disabled for now — revisit for accessibility (WCAG 2.4.7).
+   To restore: re-add `--ring: #808080;` to :root above, then set this to
+   `outline: 2px solid var(--ring); outline-offset: 2px;`. */
+:focus-visible {
+  outline: none;
+}
+
+body {
+  background: #ffffff;
+  color: #14161c;
+}
+
+/* Monospace renders thin on a white background; nudge the weight up by default
+   (also covers Linux "no preference", which falls to the light theme) and drop
+   back to normal in dark, where the thinness isn't a problem. */
+.code-surface {
+  font-weight: 500;
+}
+
+/* Syntax-highlight token colors (see lib/highlight.ts). Light + dark.
+   All colors verified ≥ 4.5:1 against their background (WCAG AA, normal text).
+   Hierarchy is carried by non-color cues (comment italic), never by low contrast. */
+.tok-keyword {
+  color: #a626a4; /* 6.11:1 */
+}
+.tok-string {
+  color: #2f8132; /* 4.88:1 */
+}
+.tok-number {
+  color: #986801; /* 4.87:1 */
+}
+.tok-comment {
+  color: #70717a; /* 4.85:1 */
+  font-style: italic;
+}
+.tok-fn {
+  color: #3a63d6; /* 5.34:1 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --line: #6b6b6b; /* control border — 3.65:1 on dark bg */
+  }
+  body {
+    background: #0b0d11;
+    color: #e6e8ee;
+  }
+  .tok-keyword {
+    color: #c678dd;
+  }
+  .tok-string {
+    color: #98c379;
+  }
+  .tok-number {
+    color: #d19a66;
+  }
+  .tok-comment {
+    color: #7f848e;
+  }
+  .tok-fn {
+    color: #61afef;
+  }
+  .code-surface {
+    font-weight: 400;
+  }
+}

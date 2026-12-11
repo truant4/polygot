@@ -24,7 +24,7 @@ export default function Page() {
   }, [from, to, source]);
 
   return (
-    <main className="flex flex-col px-4 py-6 sm:px-6 lg:px-8 md:h-dvh md:overflow-hidden">
+    <main className="flex flex-col px-4 py-6 sm:px-6 lg:px-8 md:h-full md:min-h-0 md:overflow-hidden">
       {/* Hidden from view but kept for the document outline / screen readers.
           The product name still shows in the browser tab (see app/layout.tsx). */}
       <h1 className="sr-only">Polyglot</h1>

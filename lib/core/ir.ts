@@ -61,6 +61,20 @@ export type Expr =
   | { tag: "Unary"; op: string; operand: Expr; prefix: boolean }
   | { tag: "Call"; callee: string; args: Expr[] }
   | { tag: "Index"; array: Expr; index: Expr }
+  /** C's `c ? a : b`. Kept as intent so a backend can pick its own form. */
+  | { tag: "Conditional"; cond: Expr; then: Expr; otherwise: Expr }
+  /**
+   * An explicit conversion: `(int)x`. Static backends may emit nothing at all,
+   * dynamic ones a constructor call. A pointer cast carries `Unknown` — there
+   * is nothing meaningful to say about it in a managed target.
+   */
+  | { tag: "Cast"; to: IRType; expr: Expr }
+  /**
+   * Allocating an array of `size` elements: `int a[n]` / `new int[n]`.
+   * Neutral on purpose — Python renders `[0] * n`, Rust `vec![0; n]`.
+   * Without `size` it's an empty array literal.
+   */
+  | { tag: "ArrayAlloc"; element: IRType; size?: Expr }
   /** Escape hatch: raw, already-neutral expression text. Avoid in new code. */
   | { tag: "RawExpr"; text: string };
 
@@ -92,6 +106,14 @@ export type Stmt =
   | { tag: "Return"; value?: Expr }
   | { tag: "Break" }
   | { tag: "Continue" }
+  /**
+   * `do { body } while (cond)`. Modeled rather than desugared so a backend
+   * can emit a real do-while where the language has one. Python doesn't, so
+   * its backend emits `while True:` with a trailing guarded `break` — note
+   * the legacy transpiler DROPPED the condition here, producing an infinite
+   * loop; keeping it in the IR is what makes that fixable.
+   */
+  | { tag: "DoWhile"; body: Stmt[]; cond: Expr }
   /** Escape hatch: raw statement text, emitted as-is. Use only while migrating. */
   | { tag: "RawStmt"; text: string };
 
